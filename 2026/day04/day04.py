@@ -28,7 +28,7 @@ def gen_permutation(s: str, index: int = 0) -> list[str]:
         return ans
 
 
-def find_cost(s) -> int:
+def find_cost_v1(s) -> int:
     l = len(s)
     for i in range(l):
         sub_w = s[:i+1]
@@ -51,12 +51,25 @@ def find_cost_v2(s) -> int:
     return len(s)
 
 
+def find_cost_v3(s) -> int:
+    for i in range(1, len(s)):
+        if all(
+            len({
+                s[index]for index in range(j, len(s), i)
+                if s[index] != '?'
+            }) <= 1
+            for j in range(i)
+        ):
+            return i
+    return len(s)
+
+
 t = time.time()
 ans = 0
 for ell in data:
-    ans += find_cost_v2(ell)
+    ans += find_cost_v3(ell)
 print(ans, time.time() - t, "s")
 
 t = time.time()
-ans = find_cost_v2(s)
+ans = find_cost_v3(s)
 print(ans, time.time() - t, "s")

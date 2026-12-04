@@ -3,8 +3,6 @@ import time
 
 with open("input.txt") as file:
     data = [line for line in file.read().split("\n") if line]
-
-
 s = "".join(data)
 
 
@@ -29,11 +27,10 @@ def gen_permutation(s: str, index: int = 0) -> list[str]:
 
 
 def find_cost_v1(s) -> int:
-    l = len(s)
-    for i in range(l):
+    for i in range(len(s)):
         sub_w = s[:i+1]
         for test_gen in gen_permutation(sub_w):
-            if is_match(test_gen * (l//(i+1)+1), s):
+            if is_match(test_gen * (len(s)//(i+1)+1), s):
                 return i + 1
 
 

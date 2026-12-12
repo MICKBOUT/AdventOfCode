@@ -1,5 +1,6 @@
 import heapq
 import functools
+import time
 
 test_input = """
 ###################
@@ -105,7 +106,6 @@ def can_go(grid, y, x):
 
 
 def farthest(robots, shelters):
-    @functools.cache
     def _dst(robot, shelter):
         rbt_y, rbt_x = robot
         shltr_y, shltr_x = shelter
@@ -157,12 +157,12 @@ def minstep_shelter_broadcast(
     raise ValueError("Shelter not Found")
 
 
-
-
+t = time.time()
 ans = 1
 for grid in load_input(test_input):
     robots = find_robots(grid)
     shelters = find_shelters(grid, robots)
     ans *= minstep_shelter_broadcast(grid, robots, shelters)
 
+print(time.time() - t)
 print(ans)

@@ -61,6 +61,12 @@ def add_diff(s: str) -> None:
         "y": y,
         "x": x,
     })
+    lst_diff.append({
+        "end": point,
+        "point": end,
+        "y": -y,
+        "x": -x,
+    })
 
 
 for line in data.split("\n"):
@@ -99,10 +105,25 @@ while change:
             x = (d[ell["a"]][1] + d[ell["b"]][1]) // 2
             d[ell["point"]] = (y, x)
             change = True
+        elif ell["point"] in d and (ell["a"] in d or ell["b"] in d):
+            pt = "a" if ell["a"] in d else "b"
+            y = d[ell["point"]][0]*2 - d[ell[pt]][0]
+            x = d[ell["point"]][1]*2 - d[ell[pt]][1]
+            d[ell["a" if ell["a"] not in d else "b"]] = (y, x)
+            change = True
         else:
             new_lst.append(ell)
     lst_between = new_lst
 
+
+
+import json
+
+with open("data1.json", "w") as file:
+    json.dump(d, file, indent=2)
+
+
+print()
 
 # for name in d.keys():
 #     d[name] = d[name][0] - 15000, d[name][1] - 15000

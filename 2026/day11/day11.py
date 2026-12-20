@@ -13,91 +13,75 @@ acc = 4769 - acc if acc < 2385
 acc = acc + -359
 """
 
-# acc = acc + 48 if acc < 460
-
-# data = """
-# acc = acc + 50 if acc < 2000
-# """
-
-# 2026 = start + 100 if start > 2000
-# 2026 > 2000 -> 2026 + 100 = 2126
-# 1926 < 2000 -> 
-# 
-
-# """
-
 
 with open("input.txt") as file:
     data = file.read()
 
-ops = [line for line in data.split("\n") if line]
 
-clean_op = []
-for op in ops:
-    _, op = op.split(" = ")
-    if '>' in op or '<' in op:
-        op += " else acc"
-    op = op.replace("+ -", "- ")
-    clean_op.append(op)
+def manadge_op(line) -> tuple:
+    if "if" in line:
+        return manadge_if(line)
+    return manadge_base(line)
 
 
-# print("\n".join(clean_op))
-
-def _sub_part(op, target):
-    sign = ' - ' if ' - ' in op else ' + '
-    p1, p2 = op.split(sign)
-    if p1 == "acc":
-        target = {eval(str(ell) + "-" + sign + p2) for ell in target}
-    else:  # p2 == acc
-        target = {eval(f"({ell}{sign}{p1})*-1") for ell in target}
-    return target
+def manadge_if(line) -> tuple[int, int, bool, int]:
+    base_line, cond = line.split(" if ")
+    sign, nb = manadge_base(base_line)
+    bigger = ">" in cond
+    _, nb_cond = cond.rsplit(" ", maxsplit=1)
+    nb_cond = int(nb_cond)
+    return sign, nb, bigger, nb_cond
 
 
-def find_candadats(clean_op):
-    target = {2026}
-    for index, op in enumerate(reversed(clean_op)):
-        print(f"{index}/{len(clean_op)}")
-        print(len(target))
-        if not('>' in op or '<' in op):
-            target = _sub_part(op, target)
-        else:
-            opperation, cond = op.split("if")
-            cond, else_part = cond.split("else")
-            sign = ' - ' if ' - ' in opperation else ' + '
-            p1, p2 = opperation.split(sign)
-            new_target = set()
-            for index, ell in enumerate(target):
-                if p1 == "acc":
-                    tmp = eval(str(ell) + "-" + sign + p2)
-                    current_cond = cond.replace("acc", str(tmp))
-                    if eval(current_cond):
-                        new_target |= _sub_part(opperation, [ell])
-                    cond_v2 = cond.replace("acc", str(ell))
-                    if not eval(cond_v2):
-                        new_target.add(ell)
-                else:
-                    tmp = eval(f"({ell}{sign}{p1})*-1")
-                    current_cond = cond.replace("acc", str(tmp))
-                    if eval(current_cond):
-                        new_target |= _sub_part(opperation, [ell])
-                    cond_v2 = cond.replace("acc", str(ell))
-                    if not eval(cond_v2):
-                        new_target.add(ell)
-            target = new_target
-    return target
+# sign de acc, nb a ajouter
+# tuple[-1 | 1, int]
+def manadge_base(line) -> tuple[int, int]:
+    line = line[6:]
+    sign = " + " if " + " in line else " - "
+    p1, p2 = line.split(sign)
+    if "acc" in p2:
+        if sign == " - ":
+            p2 = "-" + p2
+            sign = " + "
+        p1, p2 = p2, p1
+    sign = -1 if p1[0] == "-" else 1
+    return sign, int(p2)
 
-def calculate(clean_op, start_value):
-    acc = start_value
-    for op in clean_op:
-        op =  op.replace("acc", str(acc))
+
+def execute_ops(raw_ops, nb):
+    acc = nb
+    for op in raw_ops:
+        op = op[6:]
+        if "if" in op:
+            op += " else acc"
         acc = eval(op)
     return acc
 
-a = find_candadats(clean_op)
-print(a)
-print(len(a))
-# for ell in a:
-#     if calculate(clean_op, ell) != 2026:
-#         print("nope")
 
-# print(op)
+raw_ops = [line for line in data.split("\n") if line]
+ops = [manadge_op(line) for line in raw_ops]
+
+
+targets = {2026}
+for index, op in enumerate(reversed(ops)):
+    print(f"{index}/{len(ops)} {len(targets)} ({index*100/len(ops):f}%)")
+
+    if len(op) == 2:
+        sign, nb = op
+        targets = {sign * (target - nb) for target in targets}
+    else:  # len(op) == 4
+        sign, nb, bigger, nb_cond = op
+        new_targets = set()
+        for target in targets:
+            previous = sign * (target - nb)
+            previous_matches = previous > nb_cond if bigger else previous < nb_cond
+            target_matches = target > nb_cond if bigger else target < nb_cond
+            if previous_matches:
+                new_targets.add(previous)
+            if not target_matches:
+                new_targets.add(target)
+        targets = new_targets
+
+print(targets)
+print(len(targets))
+# print([execute_ops(raw_ops, target) for target in targets])

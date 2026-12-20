@@ -1,3 +1,5 @@
+import heapq
+
 data = """
 acc = acc + 48 if acc < 460
 acc = 1538 - acc
@@ -13,6 +15,12 @@ acc = 4769 - acc if acc < 2385
 acc = acc + -359
 """
 
+# data = """
+# acc = 1538 - acc
+# acc = acc + 513
+# acc = 3937 - acc
+# acc = acc + -359
+# """
 
 with open("input.txt") as file:
     data = file.read()
@@ -62,26 +70,61 @@ raw_ops = [line for line in data.split("\n") if line]
 ops = [manadge_op(line) for line in raw_ops]
 
 
-targets = {2026}
-for index, op in enumerate(reversed(ops)):
-    print(f"{index}/{len(ops)} {len(targets)} ({index*100/len(ops):f}%)")
-
-    if len(op) == 2:
-        sign, nb = op
-        targets = {sign * (target - nb) for target in targets}
-    else:  # len(op) == 4
-        sign, nb, bigger, nb_cond = op
-        new_targets = set()
+def find_intervals(ops):
+    targets = [(2026, 2026)]
+    for index, op in enumerate(reversed(ops)):
+        print(f"{index}/{len(ops)} {len(targets)} ({index*100/len(ops):f}%)")
+        new_targets = []
         for target in targets:
-            previous = sign * (target - nb)
-            previous_matches = previous > nb_cond if bigger else previous < nb_cond
-            target_matches = target > nb_cond if bigger else target < nb_cond
-            if previous_matches:
-                new_targets.add(previous)
-            if not target_matches:
-                new_targets.add(target)
-        targets = new_targets
+            low, high = target
+            if len(op) == 2:
+                sign, nb = op
+                if sign == 1:
+                    low = low - nb
+                    high = high - nb
+                else:
+                    low, high = (high - nb) * sign, (low - nb) * sign
+                heapq.heappush(new_targets, (low, high))
 
-print(targets)
-print(len(targets))
-# print([execute_ops(raw_ops, target) for target in targets])
+            else:  # len(op) == 4
+                sign, nb, bigger, nb_cond = op
+                previous_a, previous_b = sign * (low - nb), sign * (high - nb)
+                previous_low = min(previous_a, previous_b)
+                previous_high = max(previous_a, previous_b)
+                if bigger:
+                    matching_low = max(previous_low, nb_cond + 1)
+                    if matching_low <= previous_high:
+                        heapq.heappush(
+                            new_targets, (matching_low, previous_high))
+                    unchanged_high = min(high, nb_cond)
+                    if low <= unchanged_high:
+                        heapq.heappush(new_targets, (low, unchanged_high))
+
+                else:
+                    matching_high = min(previous_high, nb_cond - 1)
+                    if previous_low <= matching_high:
+                        heapq.heappush(
+                            new_targets, (previous_low, matching_high))
+                    unchanged_low = max(low, nb_cond)
+                    if unchanged_low <= high:
+                        heapq.heappush(new_targets, (unchanged_low, high))
+
+        heapq.heapify(new_targets)
+        merged_targets = []
+        while new_targets:
+            low, high = heapq.heappop(new_targets)
+            if merged_targets and low <= merged_targets[-1][1] + 1:
+                previous_low, previous_high = merged_targets[-1]
+                merged_targets[-1] = (previous_low, max(previous_high, high))
+            else:
+                heapq.heappush(merged_targets, (low, high))
+
+        targets = merged_targets
+    return targets
+
+
+targets_ranges = find_intervals(ops)
+print(
+    sum(high - low + 1 for low, high in targets_ranges)
+)
+# print([execute_ops(raw_ops, 499) for target in targets])

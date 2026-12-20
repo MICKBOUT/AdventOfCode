@@ -56,17 +56,50 @@ def add_diff(s: str) -> None:
     y, x = leftover.split(',')
     y, x = int(y), int(x)
     lst_diff.append({
-        "point": point,
-        "end": end,
+        "a": point,
+        "b": end,
         "y": y,
         "x": x,
     })
-    lst_diff.append({
-        "end": point,
-        "point": end,
-        "y": -y,
-        "x": -x,
-    })
+
+
+def try_lst_diff(lst_diff) -> list:
+    new_lst = []
+    while lst_diff:
+        ell = lst_diff.pop()
+        if ell["a"] in d and ell["b"] in d:
+            continue
+        elif ell["b"] in d:
+            y_placed, x_placed = d[ell["b"]]
+            y, x = y_placed + ell["y"], x_placed + ell["x"]
+            d[ell["a"]] = (y, x)
+        elif ell["a"] in d:
+            y_placed, x_placed = d[ell["a"]]
+            y, x = y_placed - ell["y"], x_placed - ell["x"]
+            d[ell["b"]] = (y, x)
+        else:
+            new_lst.append(ell)
+    return new_lst
+
+
+def try_lst_between(lst_between) -> list:
+    new_lst = []
+    while lst_between:
+        ell = lst_between.pop()
+        if ell["a"] in d and ell["b"] in d and ell["point"] in d:
+            continue
+        if ell["a"] in d and ell["b"] in d:
+            y = (d[ell["a"]][0] + d[ell["b"]][0]) // 2
+            x = (d[ell["a"]][1] + d[ell["b"]][1]) // 2
+            d[ell["point"]] = (y, x)
+        elif ell["point"] in d and (ell["a"] in d or ell["b"] in d):
+            pt = "a" if ell["a"] in d else "b"
+            y = d[ell["point"]][0]*2 - d[ell[pt]][0]
+            x = d[ell["point"]][1]*2 - d[ell[pt]][1]
+            d[ell["a" if ell["a"] not in d else "b"]] = (y, x)
+        else:
+            new_lst.append(ell)
+    return new_lst
 
 
 for line in data.split("\n"):
@@ -84,46 +117,23 @@ for line in data.split("\n"):
 
 change = True
 while change:
-    change = False
-    new_lst = []
-    while lst_diff:
-        ell = lst_diff.pop()
-        if ell["end"] in d:
-            y_placed, x_placed = d[ell["end"]]
-            y, x = y_placed + ell["y"], x_placed + ell["x"]
-            d[ell["point"]] = (y, x)
-            change = True
-        else:
-            new_lst.append(ell)
-    lst_diff = new_lst
-
-    new_lst = []
-    while lst_between:
-        ell = lst_between.pop()
-        if ell["a"] in d and ell["b"] in d:
-            y = (d[ell["a"]][0] + d[ell["b"]][0]) // 2
-            x = (d[ell["a"]][1] + d[ell["b"]][1]) // 2
-            d[ell["point"]] = (y, x)
-            change = True
-        elif ell["point"] in d and (ell["a"] in d or ell["b"] in d):
-            pt = "a" if ell["a"] in d else "b"
-            y = d[ell["point"]][0]*2 - d[ell[pt]][0]
-            x = d[ell["point"]][1]*2 - d[ell[pt]][1]
-            d[ell["a" if ell["a"] not in d else "b"]] = (y, x)
-            change = True
-        else:
-            new_lst.append(ell)
-    lst_between = new_lst
+    currnet_size = len(d)
+    lst_diff = try_lst_diff(lst_diff)
+    lst_between = try_lst_between(lst_between)
+    change = len(d) != currnet_size
 
 
+print(
+    lst_diff
+)
 
-import json
+# import json
 
-with open("data1.json", "w") as file:
-    json.dump(d, file, indent=2)
+# with open("data1.json", "w") as file:
+#     json.dump(d, file, indent=2)
 
 
-print()
+print(len(d))
 
 # for name in d.keys():
 #     d[name] = d[name][0] - 15000, d[name][1] - 15000

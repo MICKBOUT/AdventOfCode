@@ -11,14 +11,12 @@ D is between E and B"""
 with open("input.txt") as file:
     data = file.read()
 
-lst_co = []
 lst_between = []
 lst_diff = []
 d = {}
 
-
 # model
-# diff
+# b/w
 {
     'point': str,
     "p_a": str,
@@ -43,6 +41,7 @@ def add_co(s: str) -> None:
 def add_between(s: str) -> None:
     point, leftover = s.split(" is between ")
     a, b = leftover.split(" and ")
+    a, b = sorted([a, b])
     lst_between.append({
         "point": point,
         "a": a,
@@ -51,13 +50,13 @@ def add_between(s: str) -> None:
 
 
 def add_diff(s: str) -> None:
-    point, leftover = s.split(" is ")
-    leftover, end = leftover.split(" from ")
+    a, leftover = s.split(" is ")
+    leftover, b = leftover.split(" from ")
     y, x = leftover.split(',')
     y, x = int(y), int(x)
     lst_diff.append({
-        "a": point,
-        "b": end,
+        "a": a,
+        "b": b,
         "y": y,
         "x": x,
     })
@@ -102,19 +101,22 @@ def try_lst_between(lst_between) -> list:
     return new_lst
 
 
-for line in data.split("\n"):
-    ell = line.split(" ")
-    if ell[1] != "is":
-        raise ValueError("Not excpected")
-    if ell[2] == "at":
-        add_co(line)
-    elif ell[2] == "between":
-        add_between(line)
-    elif ell[-2] == "from":
-        add_diff(line)
-    else:
-        raise ValueError("Not excpected")
+def search_data(data: str) -> None:
+    for line in data.split("\n"):
+        ell = line.split(" ")
+        if ell[1] != "is":
+            raise ValueError("Not excpected")
+        if ell[2] == "at":
+            add_co(line)
+        elif ell[2] == "between":
+            add_between(line)
+        elif ell[-2] == "from":
+            add_diff(line)
+        else:
+            raise ValueError("Not excpected")
 
+
+search_data(data)
 change = True
 while change:
     currnet_size = len(d)
@@ -123,46 +125,57 @@ while change:
     change = len(d) != currnet_size
 
 
-print(
-    lst_diff
-)
-
-# import json
-
-# with open("data1.json", "w") as file:
-#     json.dump(d, file, indent=2)
+# between_one_value = [
+#     list(ell.values())[:3] for ell in lst_between
+# ]
 
 
-print(len(d))
-
-# for name in d.keys():
-#     d[name] = d[name][0] - 15000, d[name][1] - 15000
-
-# sqr = [[" "] * 70] * 70
-
-
-# for _, (y, x) in d.items():
-#     sqr[y//100][x//100] = "@"
-
-# for line in sqr:
-#     print(line)
-
-# from collections import defaultdict
-# line_1 = defaultdict(list)
-# line_2 = defaultdict(list)
-
-# for name, (y, x) in d.items():
-#     line_1[y].append(name)
-#     line_2[x].append(name)
+# index = 0
+# custom_pt = {}
+# for i in range(len(between_one_value)):
+#     for j in range(i + 1, len(between_one_value)):
+#         if between_one_value[i][0] == between_one_value[j][0]:
+#             if between_one_value[i][1] == between_one_value[j][1]:
+#                 custom_pt[between_one_value[i][2]] = f"custom_{index}"
+#                 custom_pt[between_one_value[j][2]] = f"custom_{index}"
+#                 index += 1
+#             elif between_one_value[i][2] == between_one_value[j][2]:
+#                 custom_pt[between_one_value[i][1]] = f"custom_{index}"
+#                 custom_pt[between_one_value[j][1]] = f"custom_{index}"
+#                 index += 1
+#         elif between_one_value[i][1] == between_one_value[j][1]:
+#             if between_one_value[i][2] == between_one_value[j][2]:
+#                 custom_pt[between_one_value[i][0]] = f"custom_{index}"
+#                 custom_pt[between_one_value[j][0]] = f"custom_{index}"
+#                 index += 1
 
 
-# lst = [(co, len(name_lst)) for co, name_lst in line_1.items() if len(name_lst) >= 2]
-# lst_2 = [(co, len(name_lst)) for co, name_lst in line_2.items() if len(name_lst) >= 2]
-# lst.sort()
-# lst_2.sort()
+# between_one_value = [
+#     ell for ell in between_one_value
+#     if any(ell2 in d for ell2 in ell)
+# ]
 
-# print(lst)
-# print(lst_2)
 
-# for ell in line_1.values():
-#     print(ell)
+# diff_points = []
+# for ell in lst_diff:
+#     diff_points.append(list(ell.values())[:2])
+
+# o = []
+# for first_ell in between_one_value:
+#     x, y, z = first_ell
+#     if x in custom_pt: x = custom_pt[x]
+#     if y in custom_pt: y = custom_pt[y]
+#     if z in custom_pt: z = custom_pt[z]
+#     for seconde_ell in diff_points:
+#         a, b = seconde_ell
+#         if a in custom_pt: a = custom_pt[a]
+#         if b in custom_pt: b = custom_pt[b]
+#         if a in first_ell and b in first_ell:
+#             o.append({
+#                 "first_ell": first_ell,
+#                 "seconde_ell": seconde_ell
+#             })
+#             print("yes")
+
+# print(o)
+# o empty w/ the current input
